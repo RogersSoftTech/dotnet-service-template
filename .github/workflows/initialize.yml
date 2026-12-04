@@ -1,0 +1,70 @@
+name: Initialize service
+
+on:
+  create:
+  push:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: initialize-service
+  cancel-in-progress: false
+
+jobs:
+  initialize:
+    if: >-
+      github.repository != 'RogersSoftTech/dotnet-service-template' &&
+      (github.event_name == 'schedule' ||
+       github.event_name == 'workflow_dispatch' ||
+       github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 2
+      - name: Check whether initialization is needed
+        id: check
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          $solution = 'RogersSoftTech.' + 'Template' + 'Service.slnx'
+          if (-not (Test-Path -LiteralPath $solution -PathType Leaf)) {
+            Write-Host 'This service has already been initialized.'
+            "needed=false" >> $env:GITHUB_OUTPUT
+            exit 0
+          }
+          $count = git rev-list --count HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($count -ne '1' -and $env:EVENT_NAME -ne 'workflow_dispatch') {
+            throw 'Automatic initialization is limited to a fresh repository. Run this workflow manually to initialize it.'
+          }
+          "needed=true" >> $env:GITHUB_OUTPUT
+      - uses: actions/setup-dotnet@v4
+        if: steps.check.outputs.needed == 'true'
+        with:
+          dotnet-version: 10.0.x
+      - name: Initialize from repository name
+        if: steps.check.outputs.needed == 'true'
+        shell: pwsh
+        env:
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+        run: ./initialize.ps1 -ApplicationName $env:REPOSITORY_NAME
+      - name: Verify initialized service
+        if: steps.check.outputs.needed == 'true'
+        run: dotnet test -c Release
+      - name: Commit initialized service
+        if: steps.check.outputs.needed == 'true'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Initialize microservice from template"
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"

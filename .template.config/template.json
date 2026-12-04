@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "RogersSoftTech",
+  "classifications": [ "Web", "API", "Microservice" ],
+  "identity": "RogersSoftTech.Microservice.CSharp",
+  "name": "RogersSoftTech Microservice",
+  "shortName": "rogers-microservice",
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "symbols": {
+    "ApplicationName": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Application name; defaults to the output directory name."
+    },
+    "InputName": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "ApplicationName",
+        "fallbackVariableName": "name"
+      }
+    },
+    "ResolvedApplicationName": {
+      "type": "derived",
+      "valueSource": "InputName",
+      "valueTransform": "pascalName",
+      "replaces": "TemplateService",
+      "fileRename": "TemplateService"
+    }
+  },
+  "forms": {
+    "pascalName": {
+      "identifier": "chain",
+      "steps": [ "separateCapitals", "titleCase", "removeSeparators" ]
+    },
+    "separateCapitals": {
+      "identifier": "replace",
+      "pattern": "(?<!^)(?=[A-Z])",
+      "replacement": "-"
+    },
+    "removeSeparators": {
+      "identifier": "replace",
+      "pattern": "[-_]",
+      "replacement": ""
+    }
+  },
+  "sources": [
+    {
+      "exclude": [
+        ".git/**",
+        ".vscode/**",
+        ".template.config/**",
+        "**/[Bb]in/**",
+        "**/[Oo]bj/**",
+        "**/TestResults/**",
+        "**/*.user"
+      ],
+      "copyOnly": [ "initialize.ps1" ]
+    }
+  ]
+}
