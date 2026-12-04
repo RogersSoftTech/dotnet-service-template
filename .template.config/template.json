@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "RogersSoftTech",
+  "classifications": [
+    "Web",
+    "ASP.NET Core",
+    "Service"
+  ],
+  "identity": "RogersSoftTech.DotnetService",
+  "name": "ASP.NET Core Service",
+  "shortName": "service",
+  "sourceName": "ServiceTemplate",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            "README.md",
+            ".git/**"
+          ]
+        }
+      ]
+    }
+  ]
+}
